@@ -3,6 +3,7 @@ import "../styles/global.css";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import blackArrow from "../assets/projects/Black_arrow.svg";
+import favicon from "../assets/projects/Logo_VE_blanc.svg";
 
 interface Props {
   title: string;
@@ -32,7 +33,7 @@ const base = import.meta.env.BASE_URL;
     <meta name="color-scheme" content="dark light" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" href={`${base}favicon.ico`} />
+    <link rel="icon" type="image/svg+xml" href={favicon.src} />
     <title>{title}</title>
     <script is:inline>
       try {
