@@ -1,0 +1,121 @@
+---
+import "../styles/global.css";
+import SiteFooter from "../components/SiteFooter.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import blackArrow from "../assets/projects/Black_arrow.svg";
+
+interface Props {
+  title: string;
+  description: string;
+  projectTheme?: "electric" | "coral" | "amber";
+  showBackToTop?: boolean;
+  backToTopVariant?: "home" | "project";
+}
+
+const {
+  title,
+  description,
+  projectTheme,
+  showBackToTop = false,
+  backToTopVariant = "project",
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr" data-theme="dark" data-project-theme={projectTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#090909" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch {}
+    </script>
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#contenu">
+      Aller au contenu
+    </a>
+    <SiteHeader sticky={Boolean(projectTheme)} />
+    <slot />
+    {showBackToTop && (
+      <a
+        class:list={[
+          "back-to-top",
+          backToTopVariant === "home" && "back-to-top--home",
+        ]}
+        href="#top"
+        aria-label="Remonter tout en haut"
+        data-back-to-top
+      >
+        <img
+          src={blackArrow.src}
+          alt=""
+          width="26"
+          height="30"
+          aria-hidden="true"
+        />
+      </a>
+    )}
+    <SiteFooter />
+
+    <script>
+      const root = document.documentElement;
+      const toggle = document.querySelector<HTMLButtonElement>(
+        "[data-theme-toggle]",
+      );
+
+      function updateTheme(theme: "dark" | "light") {
+        root.dataset.theme = theme;
+        toggle?.setAttribute("aria-pressed", String(theme === "light"));
+        document
+          .querySelector('meta[name="theme-color"]')
+          ?.setAttribute("content", theme === "light" ? "#f4f2ed" : "#090909");
+      }
+
+      updateTheme(root.dataset.theme === "light" ? "light" : "dark");
+      toggle?.addEventListener("click", () => {
+        const theme = root.dataset.theme === "dark" ? "light" : "dark";
+        updateTheme(theme);
+        try {
+          localStorage.setItem("theme", theme);
+        } catch {}
+      });
+
+      const backToTop = document.querySelector<HTMLElement>(
+        "[data-back-to-top]",
+      );
+      if (backToTop) {
+        let isBackToTopVisible = false;
+        const updateBackToTop = () => {
+          const scrollPosition = window.scrollY;
+          const showAfter = Math.max(240, window.innerHeight * 0.75);
+
+          if (!isBackToTopVisible && scrollPosition > showAfter) {
+            isBackToTopVisible = true;
+          } else if (isBackToTopVisible && scrollPosition < 120) {
+            isBackToTopVisible = false;
+          }
+
+          backToTop.classList.toggle("is-visible", isBackToTopVisible);
+        };
+
+        window.addEventListener("scroll", updateBackToTop, { passive: true });
+        window.addEventListener("resize", updateBackToTop, { passive: true });
+        updateBackToTop();
+      }
+    </script>
+  </body>
+</html>
+
+

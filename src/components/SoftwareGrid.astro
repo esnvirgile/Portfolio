@@ -1,0 +1,22 @@
+---
+import type { SoftwareItem } from "../data/software";
+
+interface Props {
+  items: readonly SoftwareItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="software-grid">
+  {items.map((item) => (
+    <li class="software-item">
+      {item.icon ? (
+        <img src={item.icon.src} alt="" width="64" height="64" loading="lazy" />
+      ) : (
+        <span class="software-placeholder" aria-hidden="true">+</span>
+      )}
+      <span class="software-name">{item.name}</span>
+    </li>
+  ))}
+</ul>

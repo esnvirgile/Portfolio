@@ -1,0 +1,51 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Accessibilité — Virgile Esnaux"
+  description="Informations sur l’accessibilité du portfolio de Virgile Esnaux."
+>
+  <main id="contenu" tabindex="-1" class="legal-main">
+    <h1>Accessibilité</h1>
+    <p class="legal-intro">
+      Je cherche à rendre ce portfolio utilisable au clavier et avec différentes
+      préférences d’affichage. Les interactions principales disposent d’un nom
+      accessible, les images de projet ont un texte alternatif et les animations
+      respectent la préférence de réduction des mouvements.
+    </p>
+
+    <section class="legal-section" aria-labelledby="accessibility-features">
+      <h2 id="accessibility-features">Fonctions disponibles</h2>
+      <ul>
+        <li>Un lien permet d’aller directement au contenu principal.</li>
+        <li>
+          Les liens et boutons peuvent être utilisés au clavier et ont un
+          indicateur de focus visible.
+        </li>
+        <li>Le mode clair ou sombre peut être choisi depuis l’en-tête.</li>
+        <li>
+          Les animations sont réduites si cette préférence est activée sur
+          l’appareil.
+        </li>
+      </ul>
+    </section>
+
+    <section class="legal-section" aria-labelledby="accessibility-status">
+      <h2 id="accessibility-status">État de vérification</h2>
+      <p>
+        Le site n’a pas encore fait l’objet d’un audit complet d’accessibilité.
+        Cette page ne déclare donc pas une conformité au RGAA.
+      </p>
+    </section>
+
+    <section class="legal-section" aria-labelledby="accessibility-contact">
+      <h2 id="accessibility-contact">Signaler une difficulté</h2>
+      <p>
+        Si un contenu vous est difficile d’accès, écrivez à
+        <a href="mailto:esnvirgile@gmail.com"> esnvirgile@gmail.com</a> en
+        décrivant la page et le problème rencontré.
+      </p>
+    </section>
+  </main>
+</Layout>

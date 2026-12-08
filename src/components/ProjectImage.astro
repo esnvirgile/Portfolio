@@ -1,0 +1,31 @@
+---
+import { Image } from "astro:assets";
+import type { ProjectImage } from "../data/projects";
+
+interface Props {
+  image: ProjectImage;
+}
+
+const { image } = Astro.props;
+const ratio = image.src.width / image.src.height;
+---
+
+<a
+  class="project-image"
+  href={image.src.src}
+  aria-label={`Afficher en taille réelle : ${image.alt}`}
+  style={`--image-width:${image.src.width}px;--image-ratio:${ratio};--image-limit:${ratio < 0.85 ? "24rem" : "36rem"}`}
+>
+  <Image
+    src={image.src}
+    alt={image.alt}
+    width={Math.min(image.src.width, 1400)}
+    widths={[...new Set([360, 720, 1080, 1400].map((width) => Math.min(width, image.src.width)))]}
+    sizes="(max-width: 900px) calc(100vw - 40px), (max-width: 1440px) 44vw, 576px"
+    format="webp"
+    loading="lazy"
+    decoding="async"
+  />
+</a>
+
+

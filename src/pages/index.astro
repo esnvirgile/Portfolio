@@ -1,0 +1,212 @@
+---
+import { Image } from "astro:assets";
+import ImageGroup from "../components/ImageGroup.astro";
+import SoftwareGrid from "../components/SoftwareGrid.astro";
+import { previewImages, projects } from "../data/projects";
+import { software } from "../data/software";
+import Layout from "../layouts/Layout.astro";
+import portrait from "../assets/projects/portrait.jpg";
+const homeProjects = projects.map((project) => ({
+  project,
+  preview: previewImages(project),
+}));
+---
+
+<Layout
+  title="Virgile Esnaux"
+  description="Virgile Esnaux, directeur artistique et designer digital indépendant. Projets d’identité visuelle et de design digital."
+  showBackToTop
+  backToTopVariant="home"
+>
+  <main id="contenu" tabindex="-1">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <h1 class="hero-name" id="hero-title" aria-label="Virgile Esnaux">
+        <span class="name-line" aria-hidden="true">
+          <span>VIRGILE</span>
+        </span>
+        <span class="name-line" aria-hidden="true">
+          <span>ESNAUX</span>
+        </span>
+      </h1>
+
+      <div class="hero-projects" role="group" aria-label="Projets sélectionnés">
+        {homeProjects.map(({ project, preview }, index) => (
+          <ImageGroup
+            images={preview.map((image) => image.src)}
+            alts={preview.map((image) => image.alt)}
+            layout={project.hero.layout}
+            placement={project.hero}
+            href={`/projects/${project.slug}`}
+            label={`Voir le projet ${project.title}`}
+            caption={project.title}
+            captionId={`hero-${project.slug}-description`}
+            description={project.description}
+            theme={project.theme}
+            sizes="(max-width: 1050px) 24vw, (max-width: 1700px) 20vw, 300px"
+            enter
+            delay={150 + index * 100}
+          />
+        ))}
+      </div>
+
+      <p class="project-hint" data-project-hint aria-hidden="true">
+        Survolez les images - cliquez pour ouvrir le projet.
+      </p>
+
+      <div class="hero-bottom">
+        <span>Portfolio - {new Date().getFullYear()}</span>
+      </div>
+    </section>
+
+    <section
+      class="work-section page-width"
+      id="projects"
+      aria-labelledby="projects-title"
+    >
+      <div class="section-topline">
+        <h2 id="projects-title">Projets</h2>
+        <span aria-hidden="true">
+          {String(projects.length).padStart(2, "0")}
+        </span>
+      </div>
+      <div class="work-grid">
+        {homeProjects.map(({ project, preview }) => (
+          <article class="work-item">
+            <a
+              href={`/projects/${project.slug}`}
+              aria-labelledby={`${project.slug}-title`}
+              aria-describedby={`${project.slug}-description`}
+            >
+              <ImageGroup
+                images={preview.map((image) => image.src)}
+                alts={preview.map((image) => image.alt)}
+                layout={project.hero.layout}
+                theme={project.theme}
+                sizes="80vw"
+                interactive={false}
+              />
+              <div class="work-caption">
+                <div>
+                  <h3 id={`${project.slug}-title`}>{project.title}</h3>
+                  <p id={`${project.slug}-description`}>
+                    {project.description}
+                  </p>
+                </div>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section
+      class="about-section page-width"
+      id="about"
+      aria-labelledby="about-title"
+    >
+      <figure class="about-portrait">
+        <Image
+          src={portrait}
+          alt="Portrait de Virgile Esnaux."
+          width={Math.min(portrait.width, 768)}
+          widths={[
+            ...new Set(
+              [240, 480, 768].map((width) => Math.min(width, portrait.width)),
+            ),
+          ]}
+          sizes="(max-width: 680px) 80vw, 384px"
+          format="webp"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+      <div class="about-copy">
+        <h2 class="section-title" id="about-title">
+          À propos de moi
+        </h2>
+        <p class="about-name">Virgile Esnaux</p>
+        <p>
+          Étudiant en deuxième année de BUT Métiers du Multimédia et de
+          l’Internet (MMI), parcours développement web et dispositifs
+          interactifs, j'ai toujours aimé comprendre comment fonctionnent les
+          choses que je vois à l'écran, et encore plus les fabriquer moi-même.
+        </p>
+        <p>
+          Concrètement, je passe pas mal de temps à coder des sites et des
+          expériences interactives, à dessiner des interfaces, faire du
+          graphisme ou monter des vidéos. J'aime naviguer entre ces différentes
+          disciplines : imaginer une expérience, travailler le visuel, puis
+          plonger dans le code pour lui donner corps.
+        </p>
+        <p>
+          C'est vraiment par la pratique que j'avance. Quand un nouvel outil ou
+          une technique m'intrigue, j'ai besoin d'essayer, de bidouiller et de
+          voir jusqu'où je peux aller.
+        </p>
+      </div>
+    </section>
+
+    <section
+      class="software-section page-width"
+      aria-labelledby="software-title"
+    >
+      <div class="section-topline">
+        <h2 class="section-title" id="software-title">
+          Logiciels maîtrisés
+        </h2>
+      </div>
+      <SoftwareGrid items={software} />
+    </section>
+
+  </main>
+
+  <script>
+    const projectHint = document.querySelector<HTMLElement>(
+      "[data-project-hint]",
+    );
+    const hoverPointer = window.matchMedia(
+      "(hover: hover) and (pointer: fine)",
+    );
+    let projectHintTimer: number | undefined;
+
+    function hideProjectHint() {
+      projectHint?.classList.remove("is-visible");
+    }
+
+    function showProjectHint() {
+      if (!projectHint || !hoverPointer.matches) return;
+      if (
+        document.querySelector(
+          ".hero-projects .image-group:is(:hover, :focus-within)",
+        )
+      )
+        return;
+      projectHint.classList.add("is-visible");
+    }
+
+    function restartProjectHint() {
+      hideProjectHint();
+      window.clearTimeout(projectHintTimer);
+      if (hoverPointer.matches) {
+        projectHintTimer = window.setTimeout(showProjectHint, 1800);
+      }
+    }
+
+    ["pointermove", "pointerdown", "keydown", "scroll"].forEach((eventName) => {
+      window.addEventListener(eventName, restartProjectHint, {
+        passive: true,
+      });
+    });
+
+    document
+      .querySelectorAll(".hero-projects .image-group")
+      .forEach((group) => {
+        group.addEventListener("pointerenter", hideProjectHint);
+        group.addEventListener("pointerleave", restartProjectHint);
+        group.addEventListener("focusin", hideProjectHint);
+      });
+
+    hoverPointer.addEventListener("change", restartProjectHint);
+    restartProjectHint();
+  </script>
+</Layout>

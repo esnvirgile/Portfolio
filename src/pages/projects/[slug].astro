@@ -1,0 +1,151 @@
+---
+import type { GetStaticPaths } from "astro";
+import ProjectImage from "../../components/ProjectImage.astro";
+import SoftwareGrid from "../../components/SoftwareGrid.astro";
+import {
+  galleryImages,
+  projects,
+  type Project,
+} from "../../data/projects";
+import { software } from "../../data/software";
+import Layout from "../../layouts/Layout.astro";
+
+interface Props {
+  project: Project;
+}
+
+export const getStaticPaths = (() => {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const images = project.images;
+const projectSoftware = software.filter((item) => project.tools.includes(item.id));
+const paragraphs = project.sections.flatMap((section) =>
+  section.paragraphs.map((paragraph, index) => ({
+    title: index === 0 ? section.title : undefined,
+    paragraph,
+  })),
+);
+
+const story = paragraphs.map((block, index) => {
+  const image = images[index];
+  if (!image) {
+    throw new Error(`Le projet « ${project.title} » doit avoir une image par paragraphe.`);
+  }
+  return { ...block, image };
+});
+const gallery = galleryImages(project, story.length);
+---
+
+<Layout
+  title={project.title}
+  description={project.description}
+  projectTheme={project.theme}
+  showBackToTop
+>
+  <main
+    id="contenu"
+    tabindex="-1"
+    class="project-main w-full px-5 pt-32 pb-16 md:px-10 md:pt-40 md:pb-24"
+  >
+    <nav
+      aria-label="Fil d’Ariane"
+      class="page-breadcrumb mb-12 text-sm text-[var(--text-soft)] md:mb-20"
+    >
+      <ol class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <li>
+          <a href="/" class="inline-flex min-h-11 items-center">
+            Accueil
+          </a>
+        </li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-[var(--text)]">
+          {project.title}
+        </li>
+      </ol>
+    </nav>
+
+    <article aria-labelledby="project-title">
+      <header class="project-hero">
+        <ul class="project-tags" aria-label="Domaines du projet">
+          {project.tags.map((tag) => (
+            <li data-tone={tag.tone}>{tag.label}</li>
+          ))}
+        </ul>
+        <h1
+          id="project-title"
+          class="max-w-[13ch] text-[clamp(3.25rem,10vw,9rem)] leading-[0.95] font-semibold tracking-[-0.035em] break-words"
+        >
+          {project.title}
+        </h1>
+        <p class="project-description">{project.description}</p>
+        {project.link && (
+          <a
+            class="project-visit-link"
+            href={project.link.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.link.label} (ouvre dans un nouvel onglet)`}
+          >
+            {project.link.label} <span aria-hidden="true">↗</span>
+          </a>
+        )}
+      </header>
+
+      <section class="project-story" aria-labelledby="story-title">
+        <h2 id="story-title">À propos du projet</h2>
+        <div class="project-story-content">
+          {story.map((block, index) => (
+            <div class:list={["project-story-block", index % 2 === 1 && "is-reversed"]}>
+              <div class="project-story-copy">
+                {block.title && <h3>{block.title}</h3>}
+                <p>{block.paragraph}</p>
+              </div>
+              <figure class="project-story-image">
+                <ProjectImage image={block.image} />
+              </figure>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="project-details" aria-label="Informations du projet">
+        <div class="project-detail">
+          <h2>Rôle</h2>
+          <p>{project.role}</p>
+        </div>
+        <div class="project-detail">
+          <h2>Année</h2>
+          <p><time datetime={project.year}>{project.year}</time></p>
+        </div>
+      </section>
+
+      {project.tools.length > 0 && (
+        <section class="software-section project-software" aria-labelledby="tools-title">
+          <div class="section-topline">
+            <h2 class="section-title" id="tools-title">Logiciels utilisés</h2>
+          </div>
+          <SoftwareGrid items={projectSoftware} />
+        </section>
+      )}
+
+      <section class="project-gallery" aria-labelledby="gallery-title">
+        <h2 id="gallery-title">
+          Galerie du projet
+        </h2>
+        <div class="project-gallery-grid">
+          {gallery.map((image) => (
+            <ProjectImage image={image} />
+          ))}
+        </div>
+      </section>
+
+    </article>
+  </main>
+</Layout>
+
+

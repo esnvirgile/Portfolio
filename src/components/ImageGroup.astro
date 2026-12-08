@@ -1,0 +1,162 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  images: readonly ImageMetadata[];
+  alts?: readonly string[];
+  layout?: "a" | "b" | "c";
+  href?: string;
+  label?: string;
+  caption?: string;
+  captionId?: string;
+  description?: string;
+  sizes?: string;
+  enter?: boolean;
+  interactive?: boolean;
+  delay?: number;
+  theme?: "electric" | "coral" | "amber";
+  placement?: {
+    x: string;
+    y: string;
+    origin?: string;
+    captionBottom?: string;
+  };
+}
+
+const {
+  images,
+  alts = [],
+  layout = "a",
+  href,
+  label,
+  caption,
+  captionId,
+  description,
+  sizes = "(max-width: 680px) 80vw, 40vw",
+  enter = false,
+  interactive = true,
+  delay = 0,
+  theme = "electric",
+  placement,
+} = Astro.props;
+
+const Wrapper = href ? "a" : "div";
+const previewImages = images.slice(0, 3);
+const stageRatio = { a: 0.84, b: 1, c: 1.06 }[layout];
+const stageStyle = [
+  `--stage-ratio:${stageRatio}`,
+  `--enter-delay:${delay}ms`,
+  ...(placement
+    ? [
+        `--group-x:${placement.x}`,
+        `--group-y:${placement.y}`,
+        `--group-origin:${placement.origin ?? "left top"}`,
+        `--caption-bottom:${placement.captionBottom ?? "clamp(1.5rem, 5vh, 4rem)"}`,
+      ]
+    : []),
+].join(";");
+const collapsedFrames = {
+  a: [[0, 0.57, 0.56, 0.43], [0.05, 0.31, 0.84, 0.51], [0.3, 0, 0.64, 0.46]],
+  b: [[0, 0.38, 0.49, 0.48], [0.06, 0.54, 0.94, 0.46], [0.32, 0, 0.56, 0.51]],
+  c: [[0.49, 0.52, 0.51, 0.48], [0, 0.34, 0.86, 0.5], [0.04, 0, 0.5, 0.48]],
+}[layout];
+const hoverColumns = {
+  a: [[2, 0], [1]],
+  b: [[0, 1], [2]],
+  c: [[2, 1], [0]],
+}[layout].map((column) => column.filter((index) => previewImages[index]));
+const gap = 0.045;
+const columnWidth = (1 - gap) / 2;
+const stageHeight = 1 / stageRatio;
+const columnHeights = hoverColumns.map((column) =>
+  column.reduce((height, index) => {
+    const image = previewImages[index];
+    return height + columnWidth * image.height / image.width;
+  }, Math.max(0, column.length - 1) * gap),
+);
+const hoverScale = Math.min(1, stageHeight / Math.max(...columnHeights));
+const frameStyles: string[] = [];
+
+// Keep natural image boxes fixed; animate their position, scale and crop only.
+hoverColumns.forEach((column, columnIndex) => {
+  let top = (stageHeight - columnHeights[columnIndex] * hoverScale) / 2;
+  const left = (1 - hoverScale) / 2 + columnIndex * (columnWidth + gap) * hoverScale;
+  column.forEach((index) => {
+    const image = previewImages[index];
+    const imageRatio = image.width / image.height;
+    const width = columnWidth * hoverScale;
+    const height = width / imageRatio;
+    const [cardLeft, cardTop, cardWidth, cardHeight] = collapsedFrames[index];
+    const coverWidth = Math.max(cardWidth, cardHeight * stageHeight * imageRatio);
+    const coverHeight = coverWidth / imageRatio;
+    const cropX = (coverWidth - cardWidth) / 2;
+    const cropY = (coverHeight - cardHeight * stageHeight) / 2;
+    const imageLeft = cardLeft - cropX;
+    const imageTop = cardTop * stageHeight - cropY;
+    frameStyles[index] = [
+      `--frame-left:${imageLeft * 100}%`,
+      `--frame-top:${imageTop / stageHeight * 100}%`,
+      `--frame-width:${coverWidth * 100}%`,
+      `--frame-height:${coverHeight / stageHeight * 100}%`,
+      `--crop-x:${cropX / coverWidth * 100}%`,
+      `--crop-y:${cropY / coverHeight * 100}%`,
+      `--hover-x:${(left - imageLeft) / coverWidth * 100}%`,
+      `--hover-y:${(top - imageTop) / coverHeight * 100}%`,
+      `--hover-scale:${width / coverWidth}`,
+    ].join(";");
+    top += height + gap * hoverScale;
+  });
+});
+---
+
+<Wrapper
+  class="image-group"
+  href={href}
+  aria-label={href ? (label ?? caption) : label}
+  aria-describedby={href ? captionId : undefined}
+  data-layout={layout}
+  data-enter={enter}
+  data-interactive={interactive}
+  data-project-theme={theme}
+  style={stageStyle}
+>
+  <span class="image-stage">
+    {previewImages.map((image, index) => (
+      <span
+        class={`image-frame image-${index + 1}`}
+        style={`--image-delay: ${index * 90}ms;${frameStyles[index]}`}
+      >
+        <Image
+          src={image}
+          alt={alts[index] ?? ""}
+          width={Math.min(image.width, 960)}
+          widths={[
+            ...new Set(
+              [240, 480, 720, 960].map((width) => Math.min(width, image.width)),
+            ),
+          ]}
+          sizes={sizes}
+          format="webp"
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+        />
+      </span>
+    ))}
+  </span>
+
+  {caption && (
+    <span class="image-caption">
+      <span class="image-caption-copy">
+        <strong>{caption}</strong>
+        {description && (
+          <small id={captionId}>{description}</small>
+        )}
+      </span>
+      <span class="image-caption-arrow" aria-hidden="true">↗</span>
+    </span>
+  )}
+</Wrapper>
+
+
