@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout
@@ -7,7 +8,7 @@ import Layout from "../layouts/Layout.astro";
   description="Politique de confidentialité et informations RGPD du portfolio de Virgile Esnaux."
 >
   <main id="contenu" tabindex="-1" class="legal-main">
-    <a href="/" class="legal-back">
+    <a href={base} class="legal-back">
       <span aria-hidden="true">←</span> Accueil
     </a>
     <h1>Confidentialité</h1>

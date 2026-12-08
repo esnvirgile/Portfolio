@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+const base = import.meta.env.BASE_URL;
 ---
 
 <Layout
@@ -7,7 +8,7 @@ import Layout from "../layouts/Layout.astro";
   description="Mentions légales du portfolio de Virgile Esnaux."
 >
   <main id="contenu" tabindex="-1" class="legal-main">
-    <a href="/" class="legal-back">
+    <a href={base} class="legal-back">
       <span aria-hidden="true">←</span> Accueil
     </a>
     <h1>Mentions légales</h1>
@@ -60,7 +61,7 @@ import Layout from "../layouts/Layout.astro";
       <p>
         Les informations relatives aux données personnelles et au stockage local
         sont détaillées dans la
-        <a href="/politique-confidentialite"> politique de confidentialité</a>.
+        <a href={`${base}politique-confidentialite/`}> politique de confidentialité</a>.
       </p>
     </section>
 

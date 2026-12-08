@@ -22,6 +22,7 @@ export const getStaticPaths = (() => {
 }) satisfies GetStaticPaths;
 
 const { project } = Astro.props;
+const base = import.meta.env.BASE_URL;
 const images = project.images;
 const projectSoftware = software.filter((item) => project.tools.includes(item.id));
 const paragraphs = project.sections.flatMap((section) =>
@@ -58,7 +59,7 @@ const gallery = galleryImages(project, story.length);
     >
       <ol class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <li>
-          <a href="/" class="inline-flex min-h-11 items-center">
+          <a href={base} class="inline-flex min-h-11 items-center">
             Accueil
           </a>
         </li>

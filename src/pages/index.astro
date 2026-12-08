@@ -6,6 +6,7 @@ import { previewImages, projects } from "../data/projects";
 import { software } from "../data/software";
 import Layout from "../layouts/Layout.astro";
 import portrait from "../assets/projects/portrait.jpg";
+const base = import.meta.env.BASE_URL;
 const homeProjects = projects.map((project) => ({
   project,
   preview: previewImages(project),
@@ -36,7 +37,7 @@ const homeProjects = projects.map((project) => ({
             alts={preview.map((image) => image.alt)}
             layout={project.hero.layout}
             placement={project.hero}
-            href={`/projects/${project.slug}`}
+            href={`${base}projects/${project.slug}/`}
             label={`Voir le projet ${project.title}`}
             caption={project.title}
             captionId={`hero-${project.slug}-description`}
@@ -73,7 +74,7 @@ const homeProjects = projects.map((project) => ({
         {homeProjects.map(({ project, preview }) => (
           <article class="work-item">
             <a
-              href={`/projects/${project.slug}`}
+              href={`${base}projects/${project.slug}/`}
               aria-labelledby={`${project.slug}-title`}
               aria-describedby={`${project.slug}-description`}
             >
